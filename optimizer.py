@@ -45,6 +45,35 @@ def calculate_cost(
 
     return total_cost
 
+    prices = [120, 40, 90, 30, 70]
+    needed_kwh = 40
+    max_kw = 11
+
+def immediate_charging_plan(
+    prices: list[float],
+    needed_kwh: float,
+    max_kw: float
+) -> list[float]:
+
+    if needed_kwh > max_kw * len(prices):
+        raise ValueError("Not enough time to charge the requested energy")
+
+    plan = [0] * len(prices)
+    remaining_kwh = needed_kwh
+
+    for index in range(len(prices)):
+
+        if remaining_kwh == 0:
+            break
+
+        charge = min(max_kw, remaining_kwh)
+
+        plan[index] = charge
+
+        remaining_kwh -= charge
+
+    return plan
+
 if __name__ == "__main__":
     prices = [120, 40, 90, 30, 70]
 
