@@ -28,6 +28,13 @@ class TestCalculateCost(unittest.TestCase):
             calculate_cost(prices, plan), 0
         )
 
+    def test_error(self):
+        prices = [0, 50, 100]
+        plan = [10, 20]
+
+        with self.assertRaises(ValueError):
+            calculate_cost(prices, plan)
+
     def test_negative_prices(self):
         prices = [-50]
         plan = [10]

@@ -34,6 +34,9 @@ def calculate_cost(
         plan: list[float]
         ) -> float:
 
+    if len(prices) != len(plan):
+        raise ValueError ("Prices and plan must have the same length")
+
     total_cost = 0
 
     for price, charge_plan in zip(prices, plan):
