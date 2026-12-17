@@ -28,3 +28,25 @@ def charging_plan(
         remaining_kwh -= charge
 
     return plan
+
+def calculate_cost(
+        prices: list[float],
+        plan: list[float]
+        ) -> float:
+
+    total_cost = 0
+
+    for price, charge_plan in zip(prices, plan):
+        cost = (price * charge_plan)/100
+        total_cost += cost
+
+    return total_cost
+
+if __name__ == "__main__":
+    prices = [120, 40, 90, 30, 70]
+
+    plan = charging_plan(prices, 40, 11)
+    cost = calculate_cost(prices, plan)
+
+    print(plan)
+    print(f"Total charging cost: {cost:.2f} SEK")
