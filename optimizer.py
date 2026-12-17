@@ -74,6 +74,25 @@ def immediate_charging_plan(
 
     return plan
 
+def calculate_savings(
+    prices: list[float],
+    needed_kwh: float,
+    max_kw: float
+) -> float:
+
+    # Generate charging plans
+    immediate_plan = immediate_charging_plan(prices, needed_kwh, max_kw)
+    optimal_plan = charging_plan(prices, needed_kwh, max_kw)
+
+    # Calculate charging costs
+    immediate_cost = calculate_cost(prices, immediate_plan)
+    optimal_cost = calculate_cost(prices, optimal_plan)
+
+    # Calculate savings
+    savings = immediate_cost - optimal_cost
+
+    return savings
+
 if __name__ == "__main__":
     prices = [120, 40, 90, 30, 70]
 
