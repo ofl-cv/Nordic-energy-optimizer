@@ -93,6 +93,18 @@ def calculate_savings(
 
     return savings
 
+def calculate_savings_percentage(
+    immediate_cost: float,
+    optimal_cost: float
+) -> float | None:
+
+    if immediate_cost <= 0:
+        return None
+    
+    percentage = ((immediate_cost - optimal_cost)/immediate_cost)*100
+
+    return percentage
+
 if __name__ == "__main__":
     prices = [120, 40, 90, 30, 70]
 
