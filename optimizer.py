@@ -1,10 +1,17 @@
 def charging_plan(
     prices: list[float],
     needed_kwh: float,
-    max_kw: float
+    max_kw: float,
+    interval_minutes: int = 60
 ) -> list[float]:
 
-    if needed_kwh > max_kw * len(prices):
+    if interval_minutes <= 0:
+        raise ValueError("Interval must be greater than zero")
+
+    interval_hours = interval_minutes / 60
+    max_kwh_per_interval = max_kw * interval_hours
+
+    if needed_kwh > max_kwh_per_interval * len(prices):
         raise ValueError("Not enough time to charge the requested energy")
     
     plan = [0] * len(prices)
@@ -19,7 +26,7 @@ def charging_plan(
             break
 
         # Determine how much energy to charge
-        charge = min(max_kw, remaining_kwh)
+        charge = min(max_kwh_per_interval, remaining_kwh)
 
         # Update the charging plan
         plan[index] = charge
@@ -44,10 +51,6 @@ def calculate_cost(
         total_cost += cost
 
     return total_cost
-
-    prices = [120, 40, 90, 30, 70]
-    needed_kwh = 40
-    max_kw = 11
 
 def immediate_charging_plan(
     prices: list[float],
