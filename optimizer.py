@@ -1,8 +1,9 @@
-def charging_plan(
+def _build_charging_plan(
     prices: list[float],
     needed_kwh: float,
     max_kw: float,
-    interval_minutes: int = 60
+    interval_minutes: int,
+    optimize: bool
 ) -> list[float]:
 
     if interval_minutes <= 0:
@@ -13,13 +14,16 @@ def charging_plan(
 
     if needed_kwh > max_kwh_per_interval * len(prices):
         raise ValueError("Not enough time to charge the requested energy")
-    
+
     plan = [0] * len(prices)
     remaining_kwh = needed_kwh
 
-    sorted_prices = sorted(enumerate(prices), key=lambda x: x[1])
+    if optimize:
+        order = sorted(range(len(prices)), key=lambda i: prices[i])
+    else:
+        order = range(len(prices))
 
-    for index, _ in sorted_prices:
+    for index in order:
 
         # Check if charging is complete
         if remaining_kwh == 0:
@@ -35,6 +39,21 @@ def charging_plan(
         remaining_kwh -= charge
 
     return plan
+
+def charging_plan(
+    prices: list[float],
+    needed_kwh: float,
+    max_kw: float,
+    interval_minutes: int = 60
+) -> list[float]:
+
+    return _build_charging_plan(
+        prices,
+        needed_kwh,
+        max_kw,
+        interval_minutes,
+        optimize=True
+    )
 
 def calculate_cost(
         prices: list[float],
@@ -110,6 +129,9 @@ def calculate_savings_percentage(
 
 if __name__ == "__main__":
     prices = [120, 40, 90, 30, 70]
+
+    print(_build_charging_plan(prices, 40, 11, 60, True))
+    print(_build_charging_plan(prices, 40, 11, 60, False))
 
     plan = charging_plan(prices, 40, 11)
     cost = calculate_cost(prices, plan)
