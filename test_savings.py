@@ -46,3 +46,15 @@ class TestSavings(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_savings(prices, needed_kwh, max_kw)
 
+    def test_quarter_hour_savings(self):
+        prices = [100, 50, 25, 75]
+
+        result = calculate_savings(
+            prices,
+            needed_kwh=5.5,
+            max_kw=11,
+            interval_minutes=15
+        )
+
+        self.assertAlmostEqual(result, 2.0625)
+

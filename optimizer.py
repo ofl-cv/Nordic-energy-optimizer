@@ -74,46 +74,40 @@ def calculate_cost(
 def immediate_charging_plan(
     prices: list[float],
     needed_kwh: float,
-    max_kw: float
+    max_kw: float,
+    interval_minutes: int = 60
 ) -> list[float]:
 
-    if needed_kwh > max_kw * len(prices):
-        raise ValueError("Not enough time to charge the requested energy")
-
-    plan = [0] * len(prices)
-    remaining_kwh = needed_kwh
-
-    for index in range(len(prices)):
-
-        if remaining_kwh == 0:
-            break
-
-        charge = min(max_kw, remaining_kwh)
-
-        plan[index] = charge
-
-        remaining_kwh -= charge
-
-    return plan
+    return _build_charging_plan(
+        prices,
+        needed_kwh,
+        max_kw,
+        interval_minutes,
+        optimize=False
+    )
 
 def calculate_savings(
     prices: list[float],
     needed_kwh: float,
-    max_kw: float
+    max_kw: float,
+    interval_minutes: int = 60
 ) -> float:
 
     # Generate charging plans
-    immediate_plan = immediate_charging_plan(prices, needed_kwh, max_kw)
-    optimal_plan = charging_plan(prices, needed_kwh, max_kw)
+    immediate_plan = immediate_charging_plan(
+        prices, needed_kwh, max_kw, interval_minutes
+    )
+
+    optimal_plan = charging_plan(
+        prices, needed_kwh, max_kw, interval_minutes
+    )
 
     # Calculate charging costs
     immediate_cost = calculate_cost(prices, immediate_plan)
     optimal_cost = calculate_cost(prices, optimal_plan)
 
     # Calculate savings
-    savings = immediate_cost - optimal_cost
-
-    return savings
+    return immediate_cost - optimal_cost
 
 def calculate_savings_percentage(
     immediate_cost: float,
