@@ -2,6 +2,32 @@
 
 import json
 from urllib.request import Request, urlopen
+from datetime import date
+
+BASE_URL = "https://www.elprisetjustnu.se/api/v1/prices"
+VALID_AREAS = {"SE1", "SE2", "SE3", "SE4"}
+
+def build_price_url(
+    target_date: date,
+    area: str
+) -> str:
+
+    # Validate electricity area
+    area = area.strip().upper()
+    if area not in VALID_AREAS:
+        raise ValueError(
+            f"Invalid electricity area: {area!r}. Expected areas: {sorted(VALID_AREAS)}"
+        )
+
+    # Format date
+    year = target_date.year
+    month_day = target_date.strftime("%m-%d")  # t.ex. "12-23"
+
+    # Build URL
+    url = f"{BASE_URL}/{year}/{month_day}_{area}.json"
+
+    # Return URL
+    return url
 
 
 def extract_prices(data: list[dict]) -> list[float]:
